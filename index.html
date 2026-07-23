@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Survey Builder</title>
+    <style>
+        /* ===== CSS ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4A90D9;
+            --primary-dark: #357ABD;
+            --secondary: #2C3E50;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --light: #F8F9FA;
+            --dark: #2C3E50;
+            --text: #333;
+            --border: #ddd;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ===== App Container ===== */
+        #app {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== Navbar ===== */
+        .navbar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-brand span {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: var(--radius);
+            font-size: 0.8rem;
+        }
+
+        .navbar-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .navbar-links a {
+            color: var(--text);
+            text-decoration: none;
+            transition: var(--transition);
+            padding: 0.3rem 0.6rem;
+            border-radius: var(--radius);
+        }
+
+        .navbar-links a:hover {
+            color: var(--primary);
+            background: var(--light);
+        }
+
+        .navbar-links .user-info {
+            color: var(--primary);
+            font-weight: 500;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* ===== Pages ===== */
+        .page {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(74,144,217,0.3); }
+
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #219A52; transform: translateY(-2px); }
+
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #C0392B; transform: translateY(-2px); }
+
+        .btn-warning { background: var(--warning); color: white; }
+        .btn-warning:hover { background: #E67E22; transform: translateY(-2px); }
+
+        .btn-secondary { background: var(--secondary); color: white; }
+        .btn-secondary:hover { background: #1a252f; transform: translateY(-2px); }
+
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
+        .btn-lg { padding: 0.8rem 1.5rem; font-size: 1.1rem; }
+
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        /* ===== Cards ===== */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        /* ===== Forms ===== */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+
+        .form-group label .required {
+            color: var(--danger);
+            margin-left: 0.2rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74,144,217,0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--danger);
+        }
+
+        .form-error {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23333' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 2rem;
+        }
+
+        /* ===== Auth Pages ===== */
+        .auth-container {
+            max-width: 420px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--secondary);
+        }
+
+        .auth-container .auth-switch {
+            text-align: center;
+            margin-top: 1rem;
+            color: #666;
+        }
+
+        .auth-container .auth-switch a {
+            color: var(--primary);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-container .auth-switch a:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== Dashboard ===== */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-card .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* ===== Survey List ===== */
+        .survey-toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .survey-toolbar .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .survey-toolbar .search-box input {
+            width: 100%;
+        }
+
+        .survey-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .survey-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border-left: 4px solid var(--primary);
+        }
+
+        .survey-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+        }
+
+        .survey-card .survey-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            color: var(--secondary);
+        }
+
+        .survey-card .survey-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .survey-card .survey-meta {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 0.8rem;
+        }
+
+        .survey-card .survey-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .survey-card .survey-status {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .survey-status.draft { background: #e0e0e0; color: #666; }
+        .survey-status.published { background: #d4edda; color: #155724; }
+        .survey-status.closed { background: #f8d7da; color: #721c24; }
+        .survey-status.scheduled { background: #cce5ff; color: #004085; }
+
+        .survey-card .survey-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--light);
+            flex-wrap: wrap;
+        }
+
+        /* ===== Survey Builder ===== */
+        .builder-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .builder-content {
+            display: grid;
+            grid-template-columns: 220px 1fr 300px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .builder-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .question-types-panel {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        .question-types-panel h3 {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+            color: var(--secondary);
+        }
+
+        .types-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .type-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            padding: 0.6rem 0.4rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.75rem;
+            color: var(--text);
+        }
+
+        .type-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .type-btn .icon {
+            font-size: 1.2rem;
+        }
+
+        .questions-area {
+            min-height: 300px;
+        }
+
+        .question-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            box-shadow: var(--shadow);
+            cursor: move;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .question-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        .question-item.selected {
+            border-color: var(--primary);
+        }
+
+        .question-item.dragging {
+            opacity: 0.5;
+        }
+
+        .question-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .question-item-header .q-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .question-item-header .q-number {
+            font-weight: bold;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .question-item-header .q-type {
+            background: var(--light);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .question-item-header .q-text {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .question-item-header .q-actions {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .question-item-header .q-actions button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            transition: var(--transition);
+            color: #666;
+        }
+
+        .question-item-header .q-actions button:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .question-item-header .q-actions button.delete:hover {
+            color: var(--danger);
+        }
+
+        .question-editor-panel {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 80px;
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+        }
+
+        .question-editor-panel h3 {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-editor-panel .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: var(--transition);
+        }
+
+        .question-editor-panel .close-btn:hover {
+            color: var(--danger);
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .option-row input {
+            flex: 1;
+        }
+
+        .option-row button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--danger);
+            font-size: 1.2rem;
+        }
+
+        .add-option-btn {
+            background: none;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 0.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .add-option-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* ===== Public Survey ===== */
+        .public-survey {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .public-survey .survey-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .public-survey .survey-header h1 {
+            font-size: 2rem;
+            color: var(--secondary);
+        }
+
+        .public-survey .survey-header p {
+            color: #666;
+            margin-top: 0.5rem;
+        }
+
+        .question-response {
+            margin-bottom: 1.5rem;
+        }
+
+        .question-response .q-label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .question-response .q-label .required {
+            color: var(--danger);
+            margin-left: 0.2rem;
+        }
+
+        .question-response .q-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .question-response .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .question-response .options-grid label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .question-response .options-grid input[type="radio"],
+        .question-response .options-grid input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .rating-options button {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            background: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.2rem;
+        }
+
+        .rating-options button:hover,
+        .rating-options button.selected {
+            border-color: var(--warning);
+            background: #fff3cd;
+            transform: scale(1.1);
+        }
+
+        /* ===== Analytics ===== */
+        .analytics-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .chart-wrapper {
+            width: 100%;
+            max-height: 300px;
+            position: relative;
+        }
+
+        .chart-wrapper canvas {
+            max-width: 100%;
+            max-height: 300px;
+        }
+
+        .question-analysis {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        .question-analysis-item {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .question-analysis-item h4 {
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+        }
+
+        .question-analysis-item .analysis-chart {
+            max-height: 200px;
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideUp 0.3s ease;
+            max-width: 350px;
+        }
+
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-warning { background: var(--warning); }
+        .toast-info { background: var(--primary); }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                padding: 0.8rem 1rem;
+            }
+
+            .navbar-links {
+                justify-content: center;
+                gap: 0.8rem;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .survey-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .builder-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .builder-header .builder-actions {
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+
+            .question-editor-panel {
+                position: static;
+                max-height: none;
+            }
+
+            .analytics-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .survey-toolbar {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .types-grid {
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+
+            .stat-card .stat-number {
+                font-size: 1.8rem;
+            }
+
+            .question-item-header {
+                flex-wrap: wrap;
+            }
+
+            .question-item-header .q-text {
+                width: 100%;
+                order: 3;
+            }
+        }
+
+        /* ===== Loading ===== */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4) infinite;
+        }
+
+        @keyframes dots {
+            0% { content: ''; }
+            25% { content: '.'; }
+            50% { content: '..'; }
+            75% { content: '...'; }
+        }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            color: var(--secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: #666;
+        }
+
+        /* ===== Share Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            color: var(--secondary);
+        }
+
+        .modal-header .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+            transition: var(--transition);
+        }
+
+        .modal-header .close-modal:hover {
+            color: var(--danger);
+        }
+
+        .share-link-container {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .share-link-container input {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+        }
+
+        .share-link-container button {
+            padding: 0.6rem 1.2rem;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- ===== NAVBAR ===== -->
+        <nav class="navbar">
+            <a href="#" class="navbar-brand" onclick="navigateTo('dashboard')">
+                📊 Survey<span>Builder</span>
+            </a>
+            <div class="navbar-links" id="navbarLinks">
+                <!-- Dynamically rendered -->
+            </div>
+        </nav>
+
+        <!-- ===== MAIN CONTENT ===== -->
+        <div class="main-content" id="mainContent">
+            <!-- Pages will be rendered here -->
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== MODAL CONTAINER ===== -->
+    <div id="modalContainer"></div>
+
+    <!-- ============================================================ -->
+    <!-- ===== JAVASCRIPT ===== -->
+    <!-- ============================================================ -->
+    <script>
+        // =============================================================
+        // DATA LAYER (Simulated Database)
+        // =============================================================
+        const DB = {
+            users: [
+                {
+                    id: '1',
+                    username: 'demo',
+                    email: 'demo@example.com',
+                    password: 'password123',
+                    firstName: 'Demo',
+                    lastName: 'User',
+                    createdAt: new Date().toISOString()
+                }
+            ],
+            surveys: [
+                {
+                    id: '1',
+                    title: 'Customer Satisfaction Survey',
+                    description: 'Help us improve our services by providing your feedback.',
+                    category: 'Customer Feedback',
+                    creatorId: '1',
+                    questions: [
+                        {
+                            id: 'q1',
+                            type: 'rating',
+                            question: 'How would you rate our service?',
+                            description: 'Rate from 1 (Poor) to 5 (Excellent)',
+                            options: ['1', '2', '3', '4', '5'],
+                            required: true
+                        },
+                        {
+                            id: 'q2',
+                            type: 'short-answer',
+                            question: 'What could we do better?',
+                            description: 'Please share your suggestions',
+                            options: [],
+                            required: false
+                        },
+                        {
+                            id: 'q3',
+                            type: 'multiple-choice',
+                            question: 'How did you hear about us?',
+                            description: 'Select one option',
+                            options: ['Social Media', 'Google Search', 'Friend/Family', 'Other'],
+                            required: true
+                        }
+                    ],
+                    status: 'published',
+                    isPublished: true,
+                    responses: 42,
+                    shareableLink: '/survey/1',
+                    createdAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+                    expirationDate: null
+                },
+                {
+                    id: '2',
+                    title: 'Employee Engagement Survey',
+                    description: 'Help us understand how we can create a better workplace.',
+                    category: 'Employee Feedback',
+                    creatorId: '1',
+                    questions: [
+                        {
+                            id: 'q1',
+                            type: 'yes-no',
+                            question: 'Do you feel valued at work?',
+                            description: '',
+                            options: ['Yes', 'No'],
+                            required: true
+                        },
+                        {
+                            id: 'q2',
+                            type: 'long-answer',
+                            question: 'What motivates you to perform at your best?',
+                            description: 'Share your thoughts',
+                            options: [],
+                            required: false
+                        },
+                        {
+                            id: 'q3',
+                            type: 'checkboxes',
+                            question: 'Which benefits do you value most?',
+                            description: 'Select all that apply',
+                            options: ['Health Insurance', 'Remote Work', 'Professional Development', 'Flexible Hours', 'Paid Time Off'],
+                            required: true
+                        }
+                    ],
+                    status: 'draft',
+                    isPublished: false,
+                    responses: 0,
+                    shareableLink: null,
+                    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+                    expirationDate: null
+                }
+            ],
+            responses: [
+                {
+                    id: 'r1',
+                    surveyId: '1',
+                    userId: null, // anonymous
+                    answers: [
+                        { questionId: 'q1', answer: '4' },
+                        { questionId: 'q2', answer: 'Faster response times would be great.' },
+                        { questionId: 'q3', answer: 'Google Search' }
+                    ],
+                    completionTime: 45,
+                    createdAt: new Date(Date.now() - 2 * 86400000).toISOString()
+                },
+                {
+                    id: 'r2',
+                    surveyId: '1',
+                    userId: null,
+                    answers: [
+                        { questionId: 'q1', answer: '5' },
+                        { questionId: 'q2', answer: 'Everything is great, keep it up!' },
+                        { questionId: 'q3', answer: 'Social Media' }
+                    ],
+                    completionTime: 30,
+                    createdAt: new Date(Date.now() - 1 * 86400000).toISOString()
+                },
+                {
+                    id: 'r3',
+                    surveyId: '1',
+                    userId: null,
+                    answers: [
+                        { questionId: 'q1', answer: '3' },
+                        { questionId: 'q2', answer: 'More transparency in decision making.' },
+                        { questionId: 'q3', answer: 'Friend/Family' }
+                    ],
+                    completionTime: 55,
+                    createdAt: new Date(Date.now() - 12 * 3600000).toISOString()
+                }
+            ],
+            nextId: 100
+        };
+
+        // =============================================================
+        // HELPER FUNCTIONS
+        // =============================================================
+        function generateId() {
+            return (DB.nextId++).toString();
+        }
+
+        function getCurrentUser() {
+            const userId = localStorage.getItem('userId');
+            return DB.users.find(u => u.id === userId) || null;
+        }
+
+        function isAuthenticated() {
+            return !!getCurrentUser();
+        }
+
+        function getSurveyResponses(surveyId) {
+            return DB.responses.filter(r => r.surveyId === surveyId);
+        }
+
+        function getUserSurveys(userId) {
+            return DB.surveys.filter(s => s.creatorId === userId);
+        }
+
+        function getSurveyById(id) {
+            return DB.surveys.find(s => s.id === id);
+        }
+
+        function formatDate(dateStr) {
+            const d = new Date(dateStr);
+            return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function getStatusBadge(status) {
+            const classes = {
+                draft: 'draft',
+                published: 'published',
+                closed: 'closed',
+                scheduled: 'scheduled'
+            };
+            return `<span class="survey-status ${classes[status] || 'draft'}">${status || 'draft'}</span>`;
+        }
+
+        function getQuestionTypeLabel(type) {
+            const labels = {
+                'short-answer': 'Short Answer',
+                'long-answer': 'Long Answer',
+                'multiple-choice': 'Multiple Choice',
+                'checkboxes': 'Checkboxes',
+                'dropdown': 'Dropdown',
+                'rating': 'Rating',
+                'yes-no': 'Yes/No',
+                'image': 'Image Based',
+                'file-upload': 'File Upload'
+            };
+            return labels[type] || type;
+        }
+
+        function getQuestionIcon(type) {
+            const icons = {
+                'short-answer': '📝',
+                'long-answer': '📄',
+                'multiple-choice': '☑️',
+                'checkboxes': '✅',
+                'dropdown': '▼',
+                'rating': '⭐',
+                'yes-no': '🔄',
+                'image': '🖼️',
+                'file-upload': '📎'
+            };
+            return icons[type] || '❓';
+        }
+
+        // =============================================================
+        // TOAST NOTIFICATIONS
+        // =============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // =============================================================
+        // MODAL
+        // =============================================================
+        function showModal(content) {
+            const container = document.getElementById('modalContainer');
+            container.innerHTML = `
+                <div class="modal-overlay" onclick="if(event.target === this) closeModal()">
+                    <div class="modal">
+                        ${content}
+                    </div>
+                </div>
+            `;
+        }
+
+        function closeModal() {
+            document.getElementById('modalContainer').innerHTML = '';
+        }
+
+        // =============================================================
+        // NAVIGATION
+        // =============================================================
+        let currentPage = 'dashboard';
+
+        function navigateTo(page, params = null) {
+            currentPage = page;
+            renderPage(page, params);
+            updateNavbar();
+        }
+
+        function updateNavbar() {
+            const links = document.getElementById('navbarLinks');
+            const user = getCurrentUser();
+
+            if (user) {
+                links.innerHTML = `
+                    <a href="#" onclick="navigateTo('dashboard')" class="${currentPage === 'dashboard' ? 'active' : ''}">Dashboard</a>
+                    <a href="#" onclick="navigateTo('surveys')" class="${currentPage === 'surveys' ? 'active' : ''}">My Surveys</a>
+                    <a href="#" onclick="navigateTo('create-survey')" class="${currentPage === 'create-survey' ? 'active' : ''}">Create Survey</a>
+                    <span class="user-info">👤 ${user.username}</span>
+                    <a href="#" onclick="logout()">Logout</a>
+                `;
+            } else {
+                links.innerHTML = `
+                    <a href="#" onclick="navigateTo('login')" class="${currentPage === 'login' ? 'active' : ''}">Login</a>
+                    <a href="#" onclick="navigateTo('register')" class="${currentPage === 'register' ? 'active' : ''}">Register</a>
+                `;
+            }
+        }
+
+        // =============================================================
+        // AUTH
+        // =============================================================
+        function login(email, password) {
+            const user = DB.users.find(u => u.email === email && u.password === password);
+            if (user) {
+                localStorage.setItem('userId', user.id);
+                showToast('Login successful!', 'success');
+                navigateTo('dashboard');
+                return true;
+            }
+            showToast('Invalid email or password', 'error');
+            return false;
+        }
+
+        function register(username, email, password, firstName, lastName) {
+            if (DB.users.find(u => u.email === email)) {
+                showToast('Email already registered', 'error');
+                return false;
+            }
+            if (DB.users.find(u => u.username === username)) {
+                showToast('Username already taken', 'error');
+                return false;
+            }
+
+            const user = {
+                id: generateId(),
+                username,
+                email,
+                password,
+                firstName: firstName || '',
+                lastName: lastName || '',
+                createdAt: new Date().toISOString()
+            };
+            DB.users.push(user);
+            localStorage.setItem('userId', user.id);
+            showToast('Registration successful!', 'success');
+            navigateTo('dashboard');
+            return true;
+        }
+
+        function logout() {
+            localStorage.removeItem('userId');
+            showToast('Logged out', 'info');
+            navigateTo('login');
+        }
+
+        // =============================================================
+        // RENDER FUNCTIONS
+        // =============================================================
+        function renderPage(page, params) {
+            const container = document.getElementById('mainContent');
+            const user = getCurrentUser();
+
+            if (!user && !['login', 'register'].includes(page) && !page.startsWith('public-')) {
+                navigateTo('login');
+                return;
+            }
+
+            switch (page) {
+                case 'login':
+                    container.innerHTML = renderLogin();
+                    break;
+                case 'register':
+                    container.innerHTML = renderRegister();
+                    break;
+                case 'dashboard':
+                    container.innerHTML = renderDashboard(user);
+                    break;
+                case 'surveys':
+                    container.innerHTML = renderSurveyList(user);
+                    break;
+                case 'create-survey':
+                    container.innerHTML = renderCreateSurvey();
+                    break;
+                case 'survey-builder':
+                    container.innerHTML = renderSurveyBuilder(params);
+                    break;
+                case 'survey-details':
+                    container.innerHTML = renderSurveyDetails(params);
+                    break;
+                case 'survey-analytics':
+                    container.innerHTML = renderSurveyAnalytics(params);
+                    break;
+                case 'public-survey':
+                    container.innerHTML = renderPublicSurvey(params);
+                    break;
+                default:
+                    container.innerHTML = `<div class="empty-state"><h3>Page not found</h3></div>`;
+            }
+        }
+
+        // =============================================================
+        // LOGIN PAGE
+        // =============================================================
+        function renderLogin() {
+            return `
+                <div class="auth-container">
+                    <h2>🔐 Login</h2>
+                    <form onsubmit="event.preventDefault(); handleLogin()">
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="loginEmail" class="form-control" value="demo@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="loginPassword" class="form-control" value="password123" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
+                        <div class="auth-switch">
+                            Don't have an account? <a onclick="navigateTo('register')">Register</a>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            login(email, password);
+        }
+
+        // =============================================================
+        // REGISTER PAGE
+        // =============================================================
+        function renderRegister() {
+            return `
+                <div class="auth-container">
+                    <h2>📝 Register</h2>
+                    <form onsubmit="event.preventDefault(); handleRegister()">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" id="regUsername" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="regEmail" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Password</label>
+                            <input type="password" id="regPassword" class="form-control" required minlength="6">
+                        </div>
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" id="regFirstName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="regLastName" class="form-control">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%">Register</button>
+                        <div class="auth-switch">
+                            Already have an account? <a onclick="navigateTo('login')">Login</a>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleRegister() {
+            const username = document.getElementById('regUsername').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            register(username, email, password, firstName, lastName);
+        }
+
+        // =============================================================
+        // DASHBOARD
+        // =============================================================
+        function renderDashboard(user) {
+            const surveys = getUserSurveys(user.id);
+            const totalResponses = surveys.reduce((sum, s) => sum + (s.responses || 0), 0);
+            const published = surveys.filter(s => s.status === 'published').length;
+            const drafts = surveys.filter(s => s.status === 'draft').length;
+
+            const recentSurveys = surveys.slice(0, 3);
+
+            return `
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📋</div>
+                        <div class="stat-number">${surveys.length}</div>
+                        <div class="stat-label">Total Surveys</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-number">${totalResponses}</div>
+                        <div class="stat-label">Total Responses</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚀</div>
+                        <div class="stat-number">${published}</div>
+                        <div class="stat-label">Published</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">✏️</div>
+                        <div class="stat-number">${drafts}</div>
+                        <div class="stat-label">Drafts</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📌 Recent Surveys</h3>
+                        <a href="#" onclick="navigateTo('surveys')" class="btn btn-primary btn-sm">View All</a>
+                    </div>
+                    ${recentSurveys.length === 0 ? `
+                        <div class="empty-state">
+                            <div class="empty-icon">📝</div>
+                            <h3>No Surveys Yet</h3>
+                            <p>Create your first survey to start collecting feedback!</p>
+                            <a href="#" onclick="navigateTo('create-survey')" class="btn btn-primary" style="margin-top: 1rem;">Create Survey</a>
+                        </div>
+                    ` : `
+                        <div class="survey-grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+                            ${recentSurveys.map(s => renderSurveyCard(s)).join('')}
+                        </div>
+                    `}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>⚡ Quick Actions</h3>
+                    </div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <a href="#" onclick="navigateTo('create-survey')" class="btn btn-primary">+ Create New Survey</a>
+                        <a href="#" onclick="navigateTo('surveys')" class="btn btn-secondary">📋 View All Surveys</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================================
+        // SURVEY LIST
+        // =============================================================
+        function renderSurveyList(user) {
+            const surveys = getUserSurveys(user.id);
+            const filter = (status) => surveys.filter(s => s.status === status);
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 My Surveys</h2>
+                        <a href="#" onclick="navigateTo('create-survey')" class="btn btn-primary">+ Create Survey</a>
+                    </div>
+                    
+                    <div class="survey-toolbar">
+                        <div class="search-box form-group" style="margin:0;">
+                            <input type="text" id="surveySearch" class="form-control" placeholder="🔍 Search surveys..." oninput="filterSurveyList()">
+                        </div>
+                        <select id="surveyFilter" class="form-control" style="width:auto;min-width:150px;" onchange="filterSurveyList()">
+                            <option value="all">All Status</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                            <option value="closed">Closed</option>
+                        </select>
+                    </div>
+
+                    <div id="surveyListContainer">
+                        ${surveys.length === 0 ? `
+                            <div class="empty-state">
+                                <div class="empty-icon">📝</div>
+                                <h3>No Surveys Created</h3>
+                                <p>Get started by creating your first survey!</p>
+                                <a href="#" onclick="navigateTo('create-survey')" class="btn btn-primary" style="margin-top:1rem;">Create Survey</a>
+                            </div>
+                        ` : `
+                            <div class="survey-grid">
+                                ${surveys.map(s => renderSurveyCard(s)).join('')}
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function filterSurveyList() {
+            const search = document.getElementById('surveySearch').value.toLowerCase();
+            const filter = document.getElementById('surveyFilter').value;
+            const user = getCurrentUser();
+            if (!user) return;
+
+            let surveys = getUserSurveys(user.id);
+            
+            if (filter !== 'all') {
+                surveys = surveys.filter(s => s.status === filter);
+            }
+            if (search) {
+                surveys = surveys.filter(s => 
+                    s.title.toLowerCase().includes(search) || 
+                    s.description.toLowerCase().includes(search) ||
+                    s.category.toLowerCase().includes(search)
+                );
+            }
+
+            const container = document.getElementById('surveyListContainer');
+            if (surveys.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔍</div>
+                        <h3>No matching surveys</h3>
+                        <p>Try adjusting your search or filters</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<div class="survey-grid">${surveys.map(s => renderSurveyCard(s)).join('')}</div>`;
+            }
+        }
+
+        // =============================================================
+        // SURVEY CARD
+        // =============================================================
+        function renderSurveyCard(survey) {
+            const responseCount = getSurveyResponses(survey.id).length;
+            return `
+                <div class="survey-card">
+                    <div class="survey-title">${survey.title}</div>
+                    <div class="survey-description">${survey.description || 'No description'}</div>
+                    <div class="survey-meta">
+                        <span>📂 ${survey.category || 'General'}</span>
+                        <span>📊 ${responseCount} responses</span>
+                        <span>📅 ${formatDate(survey.createdAt)}</span>
+                        ${getStatusBadge(survey.status)}
+                    </div>
+                    <div class="survey-actions">
+                        <a href="#" onclick="navigateTo('survey-details', '${survey.id}')" class="btn btn-primary btn-sm">View</a>
+                        ${survey.status !== 'published' ? `
+                            <a href="#" onclick="navigateTo('survey-builder', '${survey.id}')" class="btn btn-secondary btn-sm">Edit</a>
+                        ` : ''}
+                        ${survey.status === 'published' ? `
+                            <a href="#" onclick="shareSurvey('${survey.id}')" class="btn btn-success btn-sm">Share</a>
+                            <a href="#" onclick="navigateTo('survey-analytics', '${survey.id}')" class="btn btn-warning btn-sm">Analytics</a>
+                        ` : ''}
+                        <button onclick="deleteSurvey('${survey.id}')" class="btn btn-danger btn-sm">Delete</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================================
+        // CREATE SURVEY
+        // =============================================================
+        function renderCreateSurvey() {
+            return `
+                <div class="card" style="max-width:700px;margin:0 auto;">
+                    <h2>📝 Create New Survey</h2>
+                    <form onsubmit="event.preventDefault(); handleCreateSurvey()">
+                        <div class="form-group">
+                            <label>Survey Title <span class="required">*</span></label>
+                            <input type="text" id="surveyTitle" class="form-control" placeholder="Enter survey title" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="surveyDescription" class="form-control" placeholder="Describe the purpose of this survey"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <input type="text" id="surveyCategory" class="form-control" placeholder="e.g., Customer Feedback, Employee Engagement">
+                        </div>
+                        <div class="form-group">
+                            <label>Expiration Date</label>
+                            <input type="datetime-local" id="surveyExpiration" class="form-control">
+                        </div>
+                        <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                            <button type="submit" class="btn btn-primary">Create & Build Survey</button>
+                            <a href="#" onclick="navigateTo('dashboard')" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        function handleCreateSurvey() {
+            const title = document.getElementById('surveyTitle').value.trim();
+            const description = document.getElementById('surveyDescription').value.trim();
+            const category = document.getElementById('surveyCategory').value.trim();
+            const expiration = document.getElementById('surveyExpiration').value;
+
+            if (!title) {
+                showToast('Please enter a survey title', 'error');
+                return;
+            }
+
+            const user = getCurrentUser();
+            const survey = {
+                id: generateId(),
+                title,
+                description: description || '',
+                category: category || 'General',
+                creatorId: user.id,
+                questions: [],
+                status: 'draft',
+                isPublished: false,
+                responses: 0,
+                shareableLink: null,
+                expirationDate: expiration || null,
+                createdAt: new Date().toISOString()
+            };
+
+            DB.surveys.push(survey);
+            showToast('Survey created successfully!', 'success');
+            navigateTo('survey-builder', survey.id);
+        }
+
+        // =============================================================
+        // SURVEY BUILDER
+        // =============================================================
+        let builderState = {
+            surveyId: null,
+            selectedQuestionId: null
+        };
+
+        function renderSurveyBuilder(params) {
+            const surveyId = params || builderState.surveyId;
+            builderState.surveyId = surveyId;
+            const survey = getSurveyById(surveyId);
+
+            if (!survey) {
+                return `<div class="empty-state"><h3>Survey not found</h3></div>`;
+            }
+
+            const questions = survey.questions || [];
+            const selectedQuestion = questions.find(q => q.id === builderState.selectedQuestionId);
+
+            return `
+                <div class="builder-header">
+                    <div>
+                        <h2>✏️ ${survey.title}</h2>
+                        <p style="color:#666;font-size:0.9rem;">${survey.description || 'No description'}</p>
+                    </div>
+                    <div class="builder-actions">
+                        <button onclick="saveSurvey()" class="btn btn-secondary">💾 Save Draft</button>
+                        <button onclick="publishSurvey()" class="btn btn-success">🚀 Publish</button>
+                        <a href="#" onclick="navigateTo('surveys')" class="btn btn-outline">← Back</a>
+                    </div>
+                </div>
+
+                <div class="builder-content">
+                    <div class="question-types-panel">
+                        <h3>➕ Add Question</h3>
+                        <div class="types-grid">
+                            ${[
+                                ['short-answer', '📝', 'Short Answer'],
+                                ['long-answer', '📄', 'Long Answer'],
+                                ['multiple-choice', '☑️', 'Multiple Choice'],
+                                ['checkboxes', '✅', 'Checkboxes'],
+                                ['dropdown', '▼', 'Dropdown'],
+                                ['rating', '⭐', 'Rating'],
+                                ['yes-no', '🔄', 'Yes/No'],
+                                ['image', '🖼️', 'Image'],
+                                ['file-upload', '📎', 'File Upload']
+                            ].map(([type, icon, label]) => `
+                                <button class="type-btn" onclick="addQuestion('${type}')">
+                                    <span class="icon">${icon}</span>
+                                    ${label}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="questions-area">
+                        <h3>📋 Questions (${questions.length})</h3>
+                        ${questions.length === 0 ? `
+                            <div class="empty-state">
+                                <div class="empty-icon">❓</div>
+                                <h3>No Questions Yet</h3>
+                                <p>Add your first question from the left panel</p>
+                            </div>
+                        ` : `
+                            <div id="questionList">
+                                ${questions.map((q, index) => `
+                                    <div class="question-item ${builderState.selectedQuestionId === q.id ? 'selected' : ''}" 
+                                         onclick="selectQuestion('${q.id}')"
+                                         draggable="true"
+                                         ondragstart="onDragStart(event, '${q.id}')"
+                                         ondragover="onDragOver(event)"
+                                         ondrop="onDrop(event, '${q.id}')">
+                                        <div class="question-item-header">
+                                            <div class="q-info">
+                                                <span class="q-number">#${index + 1}</span>
+                                                <span class="q-type">${getQuestionTypeLabel(q.type)}</span>
+                                                ${q.required ? '<span style="color:var(--danger);font-weight:bold;">*</span>' : ''}
+                                            </div>
+                                            <span class="q-text">${q.question || 'Untitled Question'}</span>
+                                            <div class="q-actions">
+                                                <button onclick="event.stopPropagation(); selectQuestion('${q.id}')" title="Edit">✏️</button>
+                                                <button onclick="event.stopPropagation(); duplicateQuestion('${q.id}')" title="Duplicate">📋</button>
+                                                <button onclick="event.stopPropagation(); deleteQuestion('${q.id}')" class="delete" title="Delete">🗑️</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `}
+                    </div>
+
+                    <div class="question-editor-panel">
+                        ${selectedQuestion ? renderQuestionEditor(selectedQuestion, surveyId) : `
+                            <div style="text-align:center;color:#999;padding:2rem 0;">
+                                <div style="font-size:3rem;margin-bottom:1rem;">👈</div>
+                                <h3>Select a Question</h3>
+                                <p>Click on a question to edit its details</p>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuestionEditor(question, surveyId) {
+            const isMultipleChoice = ['multiple-choice', 'checkboxes', 'dropdown'].includes(question.type);
+            const options = question.options || [];
+
+            return `
+                <h3>
+                    ✏️ Edit Question
+                    <button class="close-btn" onclick="selectQuestion(null)">✕</button>
+                </h3>
+                <div class="form-group">
+                    <label>Question Text <span class="required">*</span></label>
+                    <input type="text" id="editQText" class="form-control" value="${question.question || ''}" 
+                           onchange="updateQuestionField('${question.id}', 'question', this.value)">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="editQDesc" class="form-control" value="${question.description || ''}" 
+                           onchange="updateQuestionField('${question.id}', 'description', this.value)">
+                </div>
+                <div class="form-group">
+                    <label style="display:flex;align-items:center;gap:0.5rem;">
+                        <input type="checkbox" ${question.required ? 'checked' : ''} 
+                               onchange="updateQuestionField('${question.id}', 'required', this.checked)">
+                        Required question
+                    </label>
+                </div>
+
+                ${isMultipleChoice ? `
+                    <div class="form-group">
+                        <label>Options</label>
+                        <div class="options-container" id="optionsContainer_${question.id}">
+                            ${options.map((opt, idx) => `
+                                <div class="option-row">
+                                    <input type="text" class="form-control" value="${opt}" 
+                                           onchange="updateOption('${question.id}', ${idx}, this.value)">
+                                    <button onclick="removeOption('${question.id}', ${idx})">✕</button>
+                                </div>
+                            `).join('')}
+                            <button class="add-option-btn" onclick="addOption('${question.id}')">+ Add Option</button>
+                        </div>
+                    </div>
+                ` : ''}
+
+                ${question.type === 'rating' ? `
+                    <div class="form-group">
+                        <label>Rating Scale</label>
+                        <select class="form-control" onchange="updateRatingScale('${question.id}', this.value)">
+                            <option value="5" ${options.length === 5 ? 'selected' : ''}>1-5</option>
+                            <option value="10" ${options.length === 10 ? 'selected' : ''}>1-10</option>
+                        </select>
+                    </div>
+                ` : ''}
+            `;
+        }
+
+        // =============================================================
+        // SURVEY BUILDER ACTIONS
+        // =============================================================
+        function addQuestion(type) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+
+            const newQuestion = {
+                id: `q${Date.now()}`,
+                type: type,
+                question: `New ${getQuestionTypeLabel(type)} Question`,
+                description: '',
+                options: ['Option 1', 'Option 2'],
+                required: false
+            };
+
+            if (type === 'rating') {
+                newQuestion.options = ['1', '2', '3', '4', '5'];
+            } else if (type === 'yes-no') {
+                newQuestion.options = ['Yes', 'No'];
+            }
+
+            survey.questions.push(newQuestion);
+            builderState.selectedQuestionId = newQuestion.id;
+            renderPage('survey-builder', builderState.surveyId);
+            showToast('Question added!', 'success');
+        }
+
+        function selectQuestion(id) {
+            builderState.selectedQuestionId = id;
+            renderPage('survey-builder', builderState.surveyId);
+        }
+
+        function deleteQuestion(id) {
+            if (!confirm('Delete this question?')) return;
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            survey.questions = survey.questions.filter(q => q.id !== id);
+            if (builderState.selectedQuestionId === id) {
+                builderState.selectedQuestionId = null;
+            }
+            renderPage('survey-builder', builderState.surveyId);
+            showToast('Question deleted', 'info');
+        }
+
+        function duplicateQuestion(id) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const original = survey.questions.find(q => q.id === id);
+            if (!original) return;
+            const copy = JSON.parse(JSON.stringify(original));
+            copy.id = `q${Date.now()}`;
+            copy.question = `${original.question} (Copy)`;
+            survey.questions.push(copy);
+            renderPage('survey-builder', builderState.surveyId);
+            showToast('Question duplicated', 'success');
+        }
+
+        function updateQuestionField(id, field, value) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const question = survey.questions.find(q => q.id === id);
+            if (!question) return;
+            question[field] = value;
+        }
+
+        function updateOption(questionId, index, value) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const question = survey.questions.find(q => q.id === questionId);
+            if (!question) return;
+            question.options[index] = value;
+        }
+
+        function addOption(questionId) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const question = survey.questions.find(q => q.id === questionId);
+            if (!question) return;
+            question.options.push(`Option ${question.options.length + 1}`);
+            renderPage('survey-builder', builderState.surveyId);
+        }
+
+        function removeOption(questionId, index) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const question = survey.questions.find(q => q.id === questionId);
+            if (!question) return;
+            question.options.splice(index, 1);
+            renderPage('survey-builder', builderState.surveyId);
+        }
+
+        function updateRatingScale(questionId, value) {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            const question = survey.questions.find(q => q.id === questionId);
+            if (!question) return;
+            question.options = Array.from({ length: parseInt(value) }, (_, i) => (i + 1).toString());
+            renderPage('survey-builder', builderState.surveyId);
+        }
+
+        function saveSurvey() {
+            showToast('Survey saved successfully!', 'success');
+        }
+
+        function publishSurvey() {
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+            if (survey.questions.length === 0) {
+                showToast('Add at least one question before publishing', 'error');
+                return;
+            }
+            survey.status = 'published';
+            survey.isPublished = true;
+            survey.shareableLink = `/survey/${survey.id}`;
+            showToast('Survey published! 🎉', 'success');
+            navigateTo('survey-details', survey.id);
+        }
+
+        // =============================================================
+        // DRAG AND DROP
+        // =============================================================
+        let draggedId = null;
+
+        function onDragStart(e, id) {
+            draggedId = id;
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function onDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function onDrop(e, targetId) {
+            e.preventDefault();
+            if (draggedId === targetId) return;
+
+            const survey = getSurveyById(builderState.surveyId);
+            if (!survey) return;
+
+            const fromIndex = survey.questions.findIndex(q => q.id === draggedId);
+            const toIndex = survey.questions.findIndex(q => q.id === targetId);
+            
+            if (fromIndex === -1 || toIndex === -1) return;
+
+            const [moved] = survey.questions.splice(fromIndex, 1);
+            survey.questions.splice(toIndex, 0, moved);
+            
+            renderPage('survey-builder', builderState.surveyId);
+        }
+
+        // =============================================================
+        // SURVEY DETAILS
+        // =============================================================
+        function renderSurveyDetails(params) {
+            const surveyId = params;
+            const survey = getSurveyById(surveyId);
+            if (!survey) {
+                return `<div class="empty-state"><h3>Survey not found</h3></div>`;
+            }
+
+            const responses = getSurveyResponses(surveyId);
+            const user = getCurrentUser();
+            const isOwner = survey.creatorId === user.id;
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>${survey.title}</h2>
+                            <p style="color:#666;">${survey.description || 'No description'}</p>
+                            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem;">
+                                <span>📂 ${survey.category || 'General'}</span>
+                                <span>📊 ${responses.length} responses</span>
+                                <span>📅 Created ${formatDate(survey.createdAt)}</span>
+                                ${getStatusBadge(survey.status)}
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            ${isOwner && survey.status === 'published' ? `
+                                <button onclick="shareSurvey('${survey.id}')" class="btn btn-success">🔗 Share</button>
+                                <a href="#" onclick="navigateTo('survey-analytics', '${survey.id}')" class="btn btn-warning">📊 Analytics</a>
+                            ` : ''}
+                            ${isOwner && survey.status !== 'published' ? `
+                                <a href="#" onclick="navigateTo('survey-builder', '${survey.id}')" class="btn btn-secondary">✏️ Edit</a>
+                                <button onclick="publishSurveyFromDetails('${survey.id}')" class="btn btn-success">🚀 Publish</button>
+                            ` : ''}
+                            ${isOwner ? `
+                                <button onclick="deleteSurvey('${survey.id}')" class="btn btn-danger">🗑️ Delete</button>
+                            ` : ''}
+                            <a href="#" onclick="navigateTo('surveys')" class="btn btn-outline">← Back</a>
+                        </div>
+                    </div>
+
+                    <h3>📋 Questions (${survey.questions.length})</h3>
+                    ${survey.questions.length === 0 ? `
+                        <p style="color:#999;">No questions yet.</p>
+                    ` : `
+                        <div style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.5rem;">
+                            ${survey.questions.map((q, i) => `
+                                <div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem;background:var(--light);border-radius:var(--radius);">
+                                    <span style="font-weight:bold;color:var(--primary);">${i + 1}.</span>
+                                    <span>${q.question}</span>
+                                    <span style="font-size:0.8rem;color:#888;margin-left:auto;">${getQuestionTypeLabel(q.type)}</span>
+                                    ${q.required ? '<span style="color:var(--danger);font-weight:bold;">*</span>' : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function publishSurveyFromDetails(id) {
+            const survey = getSurveyById(id);
+            if (!survey) return;
+            if (survey.questions.length === 0) {
+                showToast('Add at least one question before publishing', 'error');
+                return;
+            }
+            survey.status = 'published';
+            survey.isPublished = true;
+            survey.shareableLink = `/survey/${survey.id}`;
+            showToast('Survey published! 🎉', 'success');
+            navigateTo('survey-details', id);
+        }
+
+        // =============================================================
+        // SHARE SURVEY
+        // =============================================================
+        function shareSurvey(id) {
+            const survey = getSurveyById(id);
+            if (!survey) return;
+            
+            const link = `${window.location.origin}/#public-${survey.id}`;
+            
+            showModal(`
+                <div class="modal-header">
+                    <h3>🔗 Share Survey</h3>
+                    <button class="close-modal" onclick="closeModal()">✕</button>
+                </div>
+                <p>Share this link with respondents:</p>
+                <div class="share-link-container">
+                    <input type="text" id="shareLinkInput" value="${link}" readonly>
+                    <button onclick="copyShareLink()" class="btn btn-primary">📋 Copy</button>
+                </div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:1rem;">
+                    <a href="mailto:?subject=Survey: ${encodeURIComponent(survey.title)}&body=Please take my survey: ${encodeURIComponent(link)}" 
+                       class="btn btn-secondary">📧 Email</a>
+                    <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent('Take my survey: ' + survey.title)}&url=${encodeURIComponent(link)}" 
+                       target="_blank" class="btn btn-secondary">🐦 Twitter</a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}" 
+                       target="_blank" class="btn btn-secondary">💼 LinkedIn</a>
+                </div>
+            `);
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('shareLinkInput');
+            if (!input) return;
+            input.select();
+            document.execCommand('copy');
+            showToast('Link copied to clipboard!', 'success');
+        }
+
+        // =============================================================
+        // DELETE SURVEY
+        // =============================================================
+        function deleteSurvey(id) {
+            if (!confirm('Delete this survey and all its responses? This cannot be undone.')) return;
+            
+            const index = DB.surveys.findIndex(s => s.id === id);
+            if (index === -1) return;
+            
+            DB.surveys.splice(index, 1);
+            DB.responses = DB.responses.filter(r => r.surveyId !== id);
+            
+            showToast('Survey deleted', 'info');
+            navigateTo('surveys');
+        }
+
+        // =============================================================
+        // PUBLIC SURVEY (Response Collection)
+        // =============================================================
+        let publicSurveyState = {
+            surveyId: null,
+            answers: {}
+        };
+
+        function renderPublicSurvey(params) {
+            const surveyId = params;
+            publicSurveyState.surveyId = surveyId;
+            publicSurveyState.answers = {};
+
+            const survey = getSurveyById(surveyId);
+            if (!survey) {
+                return `<div class="empty-state"><h3>Survey not found</h3></div>`;
+            }
+
+            if (survey.status !== 'published') {
+                return `<div class="empty-state"><h3>This survey is not available</h3></div>`;
+            }
+
+            if (survey.expirationDate && new Date() > new Date(survey.expirationDate)) {
+                return `<div class="empty-state"><h3>⏰ This survey has expired</h3></div>`;
+            }
+
+            return `
+                <div class="public-survey">
+                    <div class="survey-header">
+                        <h1>${survey.title}</h1>
+                        <p>${survey.description || ''}</p>
+                        <p style="color:#888;font-size:0.9rem;">${survey.questions.length} questions</p>
+                    </div>
+
+                    <form onsubmit="event.preventDefault(); submitPublicSurvey()">
+                        ${survey.questions.map((q, index) => `
+                            <div class="card question-response">
+                                <label class="q-label">
+                                    ${index + 1}. ${q.question}
+                                    ${q.required ? '<span class="required">*</span>' : ''}
+                                </label>
+                                ${q.description ? `<div class="q-description">${q.description}</div>` : ''}
+                                
+                                ${renderQuestionInput(q)}
+                            </div>
+                        `).join('')}
+
+                        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">✅ Submit Response</button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function renderQuestionInput(question) {
+            const id = question.id;
+            const required = question.required ? 'required' : '';
+
+            switch (question.type) {
+                case 'short-answer':
+                    return `<input type="text" class="form-control" id="q_${id}" ${required} 
+                                   onchange="publicSurveyState.answers['${id}'] = this.value">`;
+
+                case 'long-answer':
+                    return `<textarea class="form-control" id="q_${id}" rows="3" ${required}
+                                   onchange="publicSurveyState.answers['${id}'] = this.value"></textarea>`;
+
+                case 'multiple-choice':
+                    return `
+                        <div class="options-grid">
+                            ${question.options.map(opt => `
+                                <label>
+                                    <input type="radio" name="q_${id}" value="${opt}" 
+                                           onchange="publicSurveyState.answers['${id}'] = this.value" ${required}>
+                                    ${opt}
+                                </label>
+                            `).join('')}
+                        </div>
+                    `;
+
+                case 'checkboxes':
+                    return `
+                        <div class="options-grid">
+                            ${question.options.map(opt => `
+                                <label>
+                                    <input type="checkbox" name="q_${id}" value="${opt}" 
+                                           onchange="updateCheckboxAnswer('${id}')">
+                                    ${opt}
+                                </label>
+                            `).join('')}
+                        </div>
+                    `;
+
+                case 'rating':
+                    return `
+                        <div class="rating-options">
+                            ${question.options.map(opt => `
+                                <button type="button" onclick="selectRating('${id}', '${opt}')" 
+                                        data-value="${opt}">
+                                    ${opt}⭐
+                                </button>
+                            `).join('')}
+                        </div>
+                        <input type="hidden" id="q_${id}" ${required}>
+                    `;
+
+                case 'yes-no':
+                    return `
+                        <div class="options-grid">
+                            <label>
+                                <input type="radio" name="q_${id}" value="Yes" 
+                                       onchange="publicSurveyState.answers['${id}'] = this.value" ${required}>
+                                Yes
+                            </label>
+                            <label>
+                                <input type="radio" name="q_${id}" value="No" 
+                                       onchange="publicSurveyState.answers['${id}'] = this.value" ${required}>
+                                No
+                            </label>
+                        </div>
+                    `;
+
+                case 'dropdown':
+                    return `
+                        <select class="form-control" id="q_${id}" ${required}
+                                onchange="publicSurveyState.answers['${id}'] = this.value">
+                            <option value="">Select an option...</option>
+                            ${question.options.map(opt => `
+                                <option value="${opt}">${opt}</option>
+                            `).join('')}
+                        </select>
+                    `;
+
+                default:
+                    return `<p style="color:#999;">Unsupported question type</p>`;
+            }
+        }
+
+        function updateCheckboxAnswer(questionId) {
+            const checkboxes = document.querySelectorAll(`input[name="q_${questionId}"]:checked`);
+            publicSurveyState.answers[questionId] = Array.from(checkboxes).map(cb => cb.value);
+        }
+
+        function selectRating(questionId, value) {
+            const container = document.querySelector(`[data-rating="${questionId}"]`) || 
+                             document.querySelector(`.rating-options`);
+            if (!container) return;
+            
+            container.querySelectorAll('button').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.value === value);
+            });
+            
+            document.getElementById(`q_${questionId}`).value = value;
+            publicSurveyState.answers[questionId] = value;
+        }
+
+        function submitPublicSurvey() {
+            const survey = getSurveyById(publicSurveyState.surveyId);
+            if (!survey) return;
+
+            // Check required questions
+            const missing = survey.questions
+                .filter(q => q.required && !publicSurveyState.answers[q.id])
+                .map(q => q.question);
+
+            if (missing.length > 0) {
+                showToast(`Please answer: ${missing.join(', ')}`, 'error');
+                return;
+            }
+
+            // Build response
+            const response = {
+                id: `r${Date.now()}`,
+                surveyId: survey.id,
+                userId: null,
+                answers: Object.entries(publicSurveyState.answers).map(([questionId, answer]) => ({
+                    questionId,
+                    answer
+                })),
+                completionTime: 30,
+                createdAt: new Date().toISOString()
+            };
+
+            DB.responses.push(response);
+            survey.responses = (survey.responses || 0) + 1;
+
+            showToast('Thank you! Your response has been submitted. 🎉', 'success');
+            
+            // Reset form
+            publicSurveyState.answers = {};
+            navigateTo('surveys');
+        }
+
+        // =============================================================
+        // SURVEY ANALYTICS
+        // =============================================================
+        function renderSurveyAnalytics(params) {
+            const surveyId = params;
+            const survey = getSurveyById(surveyId);
+            if (!survey) {
+                return `<div class="empty-state"><h3>Survey not found</h3></div>`;
+            }
+
+            const responses = getSurveyResponses(surveyId);
+            const totalResponses = responses.length;
+
+            // Calculate statistics
+            const completionRate = totalResponses > 0 ? 100 : 0; // Simplified
+            const avgCompletionTime = totalResponses > 0 ? 
+                Math.round(responses.reduce((sum, r) => sum + (r.completionTime || 30), 0) / totalResponses) : 0;
+
+            // Question analysis
+            const questionAnalysis = survey.questions.map(q => {
+                const answers = responses.flatMap(r => 
+                    r.answers.filter(a => a.questionId === q.id)
+                );
+                
+                if (answers.length === 0) {
+                    return { ...q, analysis: null };
+                }
+
+                // For multiple choice / checkboxes
+                if (['multiple-choice', 'checkboxes', 'dropdown', 'yes-no'].includes(q.type)) {
+                    const counts = {};
+                    answers.forEach(a => {
+                        const val = Array.isArray(a.answer) ? a.answer : [a.answer];
+                        val.forEach(v => {
+                            counts[v] = (counts[v] || 0) + 1;
+                        });
+                    });
+                    
+                    const chartData = Object.entries(counts).map(([label, value]) => ({
+                        label,
+                        value
+                    }));
+
+                    return { ...q, analysis: { type: 'bar', data: chartData, total: answers.length } };
+                }
+
+                // For rating
+                if (q.type === 'rating') {
+                    const ratings = answers.map(a => Number(a.answer)).filter(r => !isNaN(r));
+                    const avg = ratings.length > 0 ? ratings.reduce((a,b) => a+b, 0) / ratings.length : 0;
+                    const distribution = {};
+                    ratings.forEach(r => { distribution[r] = (distribution[r] || 0) + 1; });
+                    
+                    return { 
+                        ...q, 
+                        analysis: { 
+                            type: 'rating', 
+                            average: avg,
+                            distribution,
+                            total: ratings.length 
+                        } 
+                    };
+                }
+
+                return { ...q, analysis: { type: 'text', total: answers.length } };
+            });
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2>📊 ${survey.title} - Analytics</h2>
+                            <p style="color:#666;">${survey.description || ''}</p>
+                        </div>
+                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                            <button onclick="exportCSV('${survey.id}')" class="btn btn-success">📥 Export CSV</button>
+                            <a href="#" onclick="navigateTo('survey-details', '${survey.id}')" class="btn btn-outline">← Back</a>
+                        </div>
+                    </div>
+
+                    <div class="analytics-stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${totalResponses}</div>
+                            <div class="stat-label">Total Responses</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${completionRate}%</div>
+                            <div class="stat-label">Completion Rate</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${avgCompletionTime}s</div>
+                            <div class="stat-label">Avg. Completion Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${survey.questions.length}</div>
+                            <div class="stat-label">Total Questions</div>
+                        </div>
+                    </div>
+
+                    <div class="question-analysis">
+                        <h3>📋 Question-by-Question Analysis</h3>
+                        ${questionAnalysis.map((q, idx) => `
+                            <div class="question-analysis-item">
+                                <h4>Q${idx + 1}: ${q.question} <span style="font-weight:normal;color:#888;font-size:0.9rem;">(${getQuestionTypeLabel(q.type)})</span></h4>
+                                ${q.analysis ? `
+                                    ${q.analysis.type === 'bar' ? `
+                                        <p style="color:#666;font-size:0.9rem;">${q.analysis.total} responses</p>
+                                        <div style="display:flex;flex-direction:column;gap:0.3rem;margin-top:0.5rem;">
+                                            ${q.analysis.data.map(d => `
+                                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                                    <span style="min-width:120px;font-size:0.9rem;">${d.label}</span>
+                                                    <div style="flex:1;height:24px;background:var(--light);border-radius:4px;overflow:hidden;position:relative;">
+                                                        <div style="height:100%;background:var(--primary);width:${(d.value / q.analysis.total) * 100}%;transition:width 0.3s;"></div>
+                                                    </div>
+                                                    <span style="font-size:0.85rem;color:#888;min-width:50px;">${d.value}</span>
+                                                    <span style="font-size:0.8rem;color:#999;min-width:45px;">${((d.value / q.analysis.total) * 100).toFixed(1)}%</span>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : q.analysis.type === 'rating' ? `
+                                        <p style="color:#666;font-size:0.9rem;">Average rating: <strong>${q.analysis.average.toFixed(1)} ⭐</strong> (${q.analysis.total} responses)</p>
+                                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.5rem;">
+                                            ${Object.entries(q.analysis.distribution).sort((a,b) => Number(a[0]) - Number(b[0])).map(([rating, count]) => `
+                                                <div style="background:var(--light);padding:0.3rem 0.8rem;border-radius:4px;font-size:0.9rem;">
+                                                    ${rating}⭐: ${count}
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    ` : q.analysis.type === 'text' ? `
+                                        <p style="color:#666;font-size:0.9rem;">${q.analysis.total} text responses</p>
+                                        <div style="background:var(--light);padding:0.5rem;border-radius:4px;max-height:200px;overflow-y:auto;margin-top:0.5rem;">
+                                            ${responses.flatMap(r => 
+                                                r.answers.filter(a => a.questionId === q.id)
+                                            ).map(a => `
+                                                <div style="padding:0.3rem;border-bottom:1px solid #eee;">${a.answer || '(empty)'}</div>
+                                            `).join('') || 'No responses'}
+                                        </div>
+                                    ` : `
+                                        <p style="color:#999;">No data available</p>
+                                    `}
+                                ` : `
+                                    <p style="color:#999;">No responses yet for this question</p>
+                                `}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =============================================================
+        // EXPORT CSV
+        // =============================================================
+        function exportCSV(surveyId) {
+            const survey = getSurveyById(surveyId);
+            if (!survey) return;
+
+            const responses = getSurveyResponses(surveyId);
+            
+            // Build CSV header
+            const headers = ['Response ID', 'Submitted At', ...survey.questions.map(q => q.question)];
+            
+            // Build CSV rows
+            const rows = responses.map(r => {
+                const row = [
+                    r.id,
+                    formatDate(r.createdAt)
+                ];
+                survey.questions.forEach(q => {
+                    const answer = r.answers.find(a => a.questionId === q.id);
+                    if (answer) {
+                        row.push(Array.isArray(answer.answer) ? answer.answer.join('; ') : answer.answer);
+                    } else {
+                        row.push('');
+                    }
+                });
+                return row;
+            });
+
+            const csv = [headers, ...rows].map(row => row.join(',')).join('\n');
+            
+            // Download
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${survey.title}-responses.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('CSV exported successfully!', 'success');
+        }
+
+        // =============================================================
+        // ROUTE HANDLER (Hash-based routing for public survey)
+        // =============================================================
+        function handleHashRoute() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#public-')) {
+                const surveyId = hash.replace('#public-', '');
+                navigateTo('public-survey', surveyId);
+            }
+        }
+
+        // =============================================================
+        // INIT
+        // =============================================================
+        function init() {
+            // Check for public survey in hash
+            handleHashRoute();
+            
+            // If no route, default to dashboard or login
+            if (!currentPage || currentPage === 'public-survey') {
+                if (isAuthenticated()) {
+                    navigateTo('dashboard');
+                } else {
+                    navigateTo('login');
+                }
+            }
+            
+            // Listen for hash changes
+            window.addEventListener('hashchange', handleHashRoute);
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
